@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #0b0c0e;
+    color: #e2e8f0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+/* Machined 3D Skeuomorphic Beveled UI Tokens */
+.skeuo-bevel-card {
+  background-color: #171717;
+  border-radius: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  border-left: 1px solid rgba(255, 255, 255, 0.02);
+  border-right: 1px solid rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    /* 1. Inner Top Specular Light Catch */
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.08),
+    /* 2. Inner Bottom Occlusion Cavity Shadow */
+    inset 0 -1.5px 0 0 rgba(0, 0, 0, 0.45),
+    /* 3. High-Frequency Ambient Occlusion (Anchor) */
+    0 4px 6px -1px rgba(0, 0, 0, 0.8),
+    0 2px 4px -1px rgba(0, 0, 0, 0.9),
+    /* 4. Low-Frequency Scattered Drop Shadow (Depth) */
+    0 30px 80px rgba(0, 0, 0, 0.65);
+}
+
+.skeuo-inner-socket {
+  background-color: #090909;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 
+    inset 0 2px 4px rgba(0, 0, 0, 0.80),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.skeuo-input-well {
+  background-color: #050505;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.60);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.skeuo-input-well:focus-within, .skeuo-input-well:focus {
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.80), 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.skeuo-active-pill {
+  background-color: #ffffff;
+  color: #000000;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.20);
+  font-weight: 600;
+}
+
+.skeuo-button-depressed {
+  background-color: #121212;
+  color: #a3a3a3;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, 0.7);
+  transition: all 0.15s ease;
+}
+
+.skeuo-button-depressed:hover {
+  background-color: #1c1c1c;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090909;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #262626;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #404040;
+}
