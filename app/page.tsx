@@ -1,16 +1,20 @@
 'use client';
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useChat } from 'ai/react';
 import { ChatMessage, Lead, PresetScenario } from '@/lib/types';
 import { ChatConsole } from '@/components/ChatConsole';
 import { LeadTrackerPanel } from '@/components/LeadTrackerPanel';
 import { PresetPrompts } from '@/components/PresetPrompts';
 import { LeadsModal } from '@/components/LeadsModal';
-import { Compass, Database } from 'lucide-react';
+import { Compass, Database, Plus } from 'lucide-react';
+
+const CHAT_STORAGE_KEY = 'voyageai_msgs';
+const CID_STORAGE_KEY = 'voyageai_cid';
+const LEAD_STORAGE_KEY = 'voyageai_lead';
 
 export default function Home() {
-  const [conversationId] = useState<string>(() => `conv_${Math.floor(10000 + Math.random() * 90000)}`);
+  const [conversationId, setConversationId] = useState('conv_init');
   const [lead, setLead] = useState<Lead | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isLeadsModalOpen, setIsLeadsModalOpen] = useState(false);
@@ -61,6 +65,48 @@ export default function Home() {
     }
   });
 
+  useEffect(() => {
+    const savedCid = localStorage.getItem(CID_STORAGE_KEY);
+    const cid = savedCid || `conv_${Date.now()}`;
+    setConversationId(cid);
+    localStorage.setItem(CID_STORAGE_KEY, cid);
+
+    try {
+      const saved = localStorage.getItem(CHAT_STORAGE_KEY);
+      if (saved) {
+        const parsed: ChatMessage[] = JSON.parse(saved);
+        if (parsed.length > 0) {
+          setMessages(parsed as any);
+          latestMessagesRef.current = parsed;
+        }
+      }
+    } catch {}
+
+    try {
+      const savedLead = localStorage.getItem(LEAD_STORAGE_KEY);
+      if (savedLead) {
+        const parsed: Lead = JSON.parse(savedLead);
+        setLead(parsed);
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages));
+    } else {
+      localStorage.removeItem(CHAT_STORAGE_KEY);
+    }
+  }, [messages]);
+
+  useEffect(() => {
+    if (lead) {
+      localStorage.setItem(LEAD_STORAGE_KEY, JSON.stringify(lead));
+    } else {
+      localStorage.removeItem(LEAD_STORAGE_KEY);
+    }
+  }, [lead]);
+
   const handleSelectPreset = async (scenario: PresetScenario) => {
     const formattedMessages: ChatMessage[] = scenario.messages.map((m, idx) => ({
       id: `${scenario.id}_${idx}`,
@@ -73,13 +119,17 @@ export default function Home() {
   };
 
   const handleResetChat = () => {
+    localStorage.removeItem(CHAT_STORAGE_KEY);
+    localStorage.removeItem(LEAD_STORAGE_KEY);
     setMessages([]);
     setLead(null);
+    latestMessagesRef.current = [];
+    setConversationId(`conv_${Date.now()}`);
   };
 
   return (
     <div className="min-h-screen bg-[#0b0c0e] text-zinc-100 flex flex-col selection:bg-cyan-500 selection:text-black">
-      <header className="skeuo-bevel-card rounded-2xl mx-4 mt-3 px-4 py-2.5 sticky top-3 z-40 bg-[#171717]/95 backdrop-blur-md">
+      <header className="skeuo-bevel-card rounded-2xl mt-3 px-4 py-2.5 sticky top-3 z-40 bg-[#171717]/95 backdrop-blur-md max-w-7xl w-full mx-auto">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="skeuo-inner-socket w-8 h-8 flex items-center justify-center">
@@ -91,6 +141,13 @@ export default function Home() {
           </div>
 
           <nav className="flex items-center gap-2">
+            <button
+              onClick={handleResetChat}
+              className="px-3 py-1.5 rounded-lg bg-zinc-800 border border-white/10 text-zinc-400 text-xs font-medium flex items-center gap-1.5 hover:bg-zinc-700 hover:text-white transition"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              New Chat
+            </button>
             <button
               onClick={() => setIsLeadsModalOpen(true)}
               className="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium flex items-center gap-1.5 hover:bg-emerald-500/20 transition"

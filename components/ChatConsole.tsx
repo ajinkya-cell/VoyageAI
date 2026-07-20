@@ -22,10 +22,17 @@ export const ChatConsole: React.FC<ChatConsoleProps> = ({
   onResetChat
 }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
+
+  useEffect(() => {
+    if (!isLoading) {
+      inputRef.current?.focus();
+    }
+  }, [isLoading]);
 
   return (
     <div className="skeuo-bevel-card p-5 h-full flex flex-col justify-between overflow-hidden">
@@ -112,12 +119,14 @@ export const ChatConsole: React.FC<ChatConsoleProps> = ({
       <form onSubmit={handleSubmit} className="mt-3 space-y-2">
         <div className="skeuo-input-well p-1.5 flex items-center gap-2">
           <input
+            ref={inputRef}
             type="text"
             value={input}
             onChange={handleInputChange}
             placeholder="Type your travel plans (e.g., Honeymoon in Bali in Dec)..."
             className="flex-1 bg-transparent px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none"
             disabled={isLoading}
+            autoFocus
           />
 
           <button
