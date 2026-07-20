@@ -14,9 +14,16 @@ function isSpecified(value: string | number | null | undefined): boolean {
 export function formatDateString(dateStr: string | null): string | null {
   if (!dateStr || dateStr.trim() === '' || dateStr.trim().toLowerCase() === UNSPECIFIED) return null;
   const str = dateStr.trim();
+  const now = new Date();
+  const currentYear = now.getFullYear();
 
-  // If already formatted like DD/MM/YY or DD/MM/YYYY
-  if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(str)) return str;
+  // If already formatted like DD/MM/YY, DD/MM/YYYY, DD-MM-YY or DD-MM-YYYY — normalize
+  const formattedMatch = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})$/);
+  if (formattedMatch) {
+    const [_, d, m, y] = formattedMatch;
+    const yy = y.length === 2 ? `20${y}` : y;
+    return `${d.padStart(2, '0')}-${m.padStart(2, '0')}-${yy}`;
+  }
 
   // Match e.g. "26 of this month", "26th of June", "26 June"
   const dayMatch = str.match(/(\d{1,2})(?:st|nd|rd|th)?/);
@@ -24,7 +31,13 @@ export function formatDateString(dateStr: string | null): string | null {
   const shortMonths = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
   let foundMonthIndex = -1;
+  let isNextMonth = false;
   const lower = str.toLowerCase();
+
+  // Detect "next month" before month name lookup
+  if (lower.includes('next month')) {
+    isNextMonth = true;
+  }
 
   for (let i = 0; i < monthNames.length; i++) {
     if (lower.includes(monthNames[i]) || lower.includes(shortMonths[i])) {
@@ -35,23 +48,46 @@ export function formatDateString(dateStr: string | null): string | null {
 
   if (dayMatch) {
     const day = parseInt(dayMatch[1], 10).toString().padStart(2, '0');
-    const month = (foundMonthIndex >= 0 ? foundMonthIndex + 1 : new Date().getMonth() + 1).toString().padStart(2, '0');
-    const year = new Date().getFullYear().toString().slice(-2);
-    return `${day}/${month}/${year}`;
+    let monthIndex = foundMonthIndex >= 0 ? foundMonthIndex : now.getMonth();
+    if (isNextMonth && foundMonthIndex < 0) monthIndex++;
+    const month = (monthIndex + 1).toString().padStart(2, '0');
+    let year = currentYear;
+    if (monthIndex < now.getMonth() || (monthIndex === now.getMonth() && isNextMonth)) year++;
+    return `${day}-${month}-${year}`;
   }
 
-  // Handle phrases like "end of this month" / "this month"
-  const now = new Date();
+  // Handle phrases like "mid of next month" / "mid of this month" / "mid of month"
+  if (lower.includes('mid of next month') || lower.includes('mid next month')) {
+    let nextMonth = now.getMonth() + 1;
+    let year = currentYear;
+    if (nextMonth > 11) { nextMonth = 0; year++; }
+    const month = (nextMonth + 1).toString().padStart(2, '0');
+    return `15-${month}-${year}`;
+  }
+  if (lower.includes('mid of this month') || lower.includes('mid of month') || lower.includes('mid this month')) {
+    const month = (now.getMonth() + 1).toString().padStart(2, '0');
+    return `15-${month}-${currentYear}`;
+  }
+
+  // Handle phrases like "end of this month" / "end of month"
   if (lower.includes('end of this month') || lower.includes('end of month')) {
     const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const month = (now.getMonth() + 1).toString().padStart(2, '0');
-    const year = now.getFullYear().toString().slice(-2);
-    return `${lastDay}/${month}/${year}`;
+    return `${lastDay}-${month}-${currentYear}`;
   }
+
+  // Handle "next month" (no day specified — first of next month)
+  if (isNextMonth) {
+    let nextMonth = now.getMonth() + 1;
+    let year = currentYear;
+    if (nextMonth > 11) { nextMonth = 0; year++; }
+    const month = (nextMonth + 1).toString().padStart(2, '0');
+    return `01-${month}-${year}`;
+  }
+
   if (lower.includes('this month')) {
     const month = (now.getMonth() + 1).toString().padStart(2, '0');
-    const year = now.getFullYear().toString().slice(-2);
-    return `01/${month}/${year}`;
+    return `01-${month}-${currentYear}`;
   }
 
   return dateStr;
