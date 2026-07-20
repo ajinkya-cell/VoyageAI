@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, User, RefreshCw, Sparkles, AlertCircle, Key } from 'lucide-react';
+import React, { useRef, useEffect } from 'react';
+import { Send, Bot, User, RefreshCw, Sparkles } from 'lucide-react';
 import { ChatMessage } from '@/lib/types';
 
 interface ChatConsoleProps {
@@ -11,9 +11,6 @@ interface ChatConsoleProps {
   handleSubmit: (e: React.FormEvent) => void;
   isLoading: boolean;
   onResetChat: () => void;
-  onSendCustomPrompt: (prompt: string) => void;
-  onOpenApiKeyModal: () => void;
-  hasApiKey: boolean;
 }
 
 export const ChatConsole: React.FC<ChatConsoleProps> = ({
@@ -22,10 +19,7 @@ export const ChatConsole: React.FC<ChatConsoleProps> = ({
   handleInputChange,
   handleSubmit,
   isLoading,
-  onResetChat,
-  onSendCustomPrompt,
-  onOpenApiKeyModal,
-  hasApiKey
+  onResetChat
 }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -35,7 +29,6 @@ export const ChatConsole: React.FC<ChatConsoleProps> = ({
 
   return (
     <div className="skeuo-bevel-card p-5 h-full flex flex-col justify-between overflow-hidden">
-      {/* Console Header */}
       <div className="flex items-center justify-between border-b border-white/10 pb-3.5 mb-3">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
@@ -43,21 +36,11 @@ export const ChatConsole: React.FC<ChatConsoleProps> = ({
           </div>
           <div>
             <h1 className="text-sm font-bold text-white tracking-wide">VoyageAI Consultant</h1>
-            <p className="text-[11px] text-zinc-400 font-mono">Real-time Lead Scoring Assistant</p>
+            <p className="text-[11px] text-zinc-400">Real-time Lead Scoring Assistant</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          {!hasApiKey && (
-            <button
-              onClick={onOpenApiKeyModal}
-              className="px-2.5 py-1 text-xs rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1.5 animate-pulse"
-            >
-              <Key className="w-3.5 h-3.5" />
-              Set Gemini Key
-            </button>
-          )}
-
           <button
             onClick={onResetChat}
             className="p-2 rounded-lg bg-zinc-800 border border-white/5 text-zinc-400 hover:text-white hover:bg-zinc-700 transition"

@@ -66,7 +66,7 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, confidence, statu
         </svg>
         <div className="absolute flex flex-col items-center justify-center text-center">
           <span className="text-2xl font-bold tracking-tight text-white">{score}</span>
-          <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-mono">/ 100</span>
+          <span className="text-[10px] text-zinc-400 tracking-widest">/ 100</span>
         </div>
       </div>
 
@@ -79,7 +79,7 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, confidence, statu
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-zinc-400 font-mono">
+        <div className="flex items-center gap-2 text-xs text-zinc-400">
           <span>Confidence:</span>
           <span className={`px-2 py-0.5 rounded border text-[11px] font-semibold ${confidenceBadge}`}>
             {confidence}

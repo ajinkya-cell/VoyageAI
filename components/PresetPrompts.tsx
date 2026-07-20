@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Sparkles, Play, CheckCircle2, UserCheck, HelpCircle } from 'lucide-react';
+import { Sparkles, Play } from 'lucide-react';
 import { PresetScenario } from '@/lib/types';
 
 interface PresetPromptsProps {
@@ -48,36 +48,36 @@ export const PRESETS: PresetScenario[] = [
 
 export const PresetPrompts: React.FC<PresetPromptsProps> = ({ onSelectPreset }) => {
   return (
-    <div className="space-y-2.5">
-      <div className="flex items-center gap-1.5 text-xs font-mono text-zinc-400 uppercase tracking-wider">
+    <div className="space-y-3">
+      <div className="flex items-center gap-1.5 text-xs text-zinc-400 tracking-wide">
         <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-        Quick Demo Scenarios
+        Quick demo scenarios
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {PRESETS.map((preset) => (
           <button
             key={preset.id}
             onClick={() => onSelectPreset(preset)}
-            className="skeuo-button-depressed p-3 text-left flex flex-col justify-between group hover:border-cyan-500/30 transition-all"
+            className="skeuo-inner-socket p-3.5 text-left flex flex-col justify-between group hover:border-cyan-500/30 transition-all cursor-pointer"
           >
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-zinc-200 group-hover:text-cyan-300">
+            <div className="space-y-1.5">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-xs font-semibold text-zinc-200 group-hover:text-cyan-300 leading-snug">
                   {preset.title}
                 </span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 font-mono border border-white/5">
+                <span className="text-[10px] shrink-0 px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-500 font-mono border border-white/5">
                   {preset.badge}
                 </span>
               </div>
-              <p className="text-[11px] text-zinc-400 line-clamp-2">
+              <p className="text-[11px] text-zinc-500 leading-relaxed line-clamp-2">
                 {preset.description}
               </p>
             </div>
 
-            <div className="mt-2 flex items-center text-[11px] text-cyan-400 font-mono gap-1 opacity-80 group-hover:opacity-100">
+            <div className="mt-2.5 flex items-center text-[11px] text-cyan-400 gap-1.5 opacity-70 group-hover:opacity-100 transition-opacity">
               <Play className="w-3 h-3 fill-current" />
-              Load Transcript
+              Load transcript
             </div>
           </button>
         ))}

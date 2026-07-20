@@ -34,6 +34,13 @@ export interface Lead {
   transcript?: Array<{ role: string; content: string }>;
 }
 
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant' | 'system' | 'data';
+  content: string;
+  createdAt?: Date;
+}
+
 export interface PresetScenario {
   id: string;
   title: string;

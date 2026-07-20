@@ -4,8 +4,9 @@ export async function GET() {
   try {
     const leads = await getLeads();
     return Response.json({ leads });
-  } catch (error: any) {
-    return Response.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to fetch leads';
+    return Response.json({ error: message }, { status: 500 });
   }
 }
 
@@ -20,7 +21,8 @@ export async function DELETE(req: Request) {
 
     const success = await deleteLead(conversationId);
     return Response.json({ success });
-  } catch (error: any) {
-    return Response.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to delete lead';
+    return Response.json({ error: message }, { status: 500 });
   }
 }

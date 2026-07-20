@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Lead } from '@/lib/types';
 import { ScoreGauge } from './ScoreGauge';
-import { MapPin, Calendar, Users, Wallet, Heart, Phone, User, Mail, FileText, Code, CheckCircle, Clock } from 'lucide-react';
+import { MapPin, Calendar, Users, Wallet, Heart, Phone, User, FileText, Code, CheckCircle, Clock } from 'lucide-react';
 
 interface LeadTrackerPanelProps {
   lead: Lead | null;
@@ -13,16 +13,16 @@ interface LeadTrackerPanelProps {
 export const LeadTrackerPanel: React.FC<LeadTrackerPanelProps> = ({ lead, isAnalyzing }) => {
   const [showJson, setShowJson] = useState(false);
 
-  const customer = lead?.customer || { name: null, phone: null, email: null };
+  const customer = lead?.customer || { name: 'unspecified', phone: 'unspecified', email: 'unspecified' };
   const travel = lead?.travel || {
-    destination: null,
-    departureCity: null,
-    travelDate: null,
+    destination: 'unspecified',
+    departureCity: 'unspecified',
+    travelDate: 'unspecified',
     travellers: null,
-    budget: null,
-    duration: null,
-    tripType: null,
-    specialRequirements: null
+    budget: 'unspecified',
+    duration: 'unspecified',
+    tripType: 'unspecified',
+    specialRequirements: 'unspecified'
   };
   const qual = lead?.qualification || {
     leadScore: 10,
@@ -39,8 +39,8 @@ export const LeadTrackerPanel: React.FC<LeadTrackerPanelProps> = ({ lead, isAnal
       <div className="flex items-center justify-between border-b border-white/10 pb-3">
         <div className="flex items-center gap-2">
           <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
-          <h2 className="text-sm font-semibold tracking-wider text-zinc-200 uppercase font-mono">
-            Live Intent Tracker
+          <h2 className="text-sm font-semibold tracking-wide text-zinc-200">
+            Live intent tracker
           </h2>
         </div>
 
@@ -83,8 +83,8 @@ export const LeadTrackerPanel: React.FC<LeadTrackerPanelProps> = ({ lead, isAnal
         <div className="flex-1 space-y-4">
           {/* Customer Contact Section */}
           <div className="skeuo-inner-socket p-4 space-y-3">
-            <div className="flex items-center justify-between text-xs font-mono text-zinc-400 uppercase tracking-wider">
-              <span>Customer Details</span>
+            <div className="flex items-center justify-between text-xs text-zinc-400 tracking-wide">
+              <span>Customer details</span>
               {qual.isQualified ? (
                 <span className="flex items-center gap-1 text-emerald-400 text-[11px] lowercase">
                   <CheckCircle className="w-3.5 h-3.5" /> qualified lead
@@ -95,32 +95,24 @@ export const LeadTrackerPanel: React.FC<LeadTrackerPanelProps> = ({ lead, isAnal
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div className="skeuo-input-well p-2.5 flex items-center gap-2.5">
-                <User className="w-4 h-4 text-cyan-400 shrink-0" />
-                <div className="overflow-hidden">
-                  <p className="text-[10px] text-zinc-500 font-mono">Full Name</p>
-                  <p className="text-xs font-semibold text-zinc-200 truncate">
-                    {customer.name || <span className="text-zinc-600 italic">Not captured</span>}
-                  </p>
-                </div>
-              </div>
+              <FieldItem
+                icon={<User className="w-4 h-4 text-cyan-400 shrink-0" />}
+                label="Full Name"
+                value={customer.name}
+              />
 
-              <div className="skeuo-input-well p-2.5 flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-                <div className="overflow-hidden">
-                  <p className="text-[10px] text-zinc-500 font-mono">Phone Number</p>
-                  <p className="text-xs font-semibold text-zinc-200 truncate">
-                    {customer.phone || <span className="text-zinc-600 italic">Not captured</span>}
-                  </p>
-                </div>
-              </div>
+              <FieldItem
+                icon={<Phone className="w-4 h-4 text-emerald-400 shrink-0" />}
+                label="Phone Number"
+                value={customer.phone}
+              />
             </div>
           </div>
 
           {/* Travel Requirements Section */}
           <div className="skeuo-inner-socket p-4 space-y-3">
-            <div className="text-xs font-mono text-zinc-400 uppercase tracking-wider">
-              Travel Requirements
+            <div className="text-xs text-zinc-400 tracking-wide">
+              Travel requirements
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
@@ -159,16 +151,16 @@ export const LeadTrackerPanel: React.FC<LeadTrackerPanelProps> = ({ lead, isAnal
 
           {/* AI Reason & Requirements Summary */}
           <div className="skeuo-inner-socket p-4 space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-mono text-zinc-400 uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-xs text-zinc-400 tracking-wide">
               <FileText className="w-3.5 h-3.5 text-cyan-400" />
-              AI Qualification Insight
+              AI qualification insight
             </div>
             <p className="text-xs text-zinc-300 bg-[#050505] p-2.5 rounded-lg border border-white/5 font-mono leading-relaxed">
               {qual.reason}
             </p>
             {qual.summary && (
               <p className="text-[11px] text-zinc-400 italic">
-                "{qual.summary}"
+                &quot;{qual.summary}&quot;
               </p>
             )}
           </div>
@@ -178,14 +170,20 @@ export const LeadTrackerPanel: React.FC<LeadTrackerPanelProps> = ({ lead, isAnal
   );
 };
 
+function isSpecified(value: string | number | null | undefined): boolean {
+  if (value === null || value === undefined) return false;
+  if (typeof value === 'string' && (value.trim() === '' || value.toLowerCase() === 'unspecified')) return false;
+  return true;
+}
+
 function FieldItem({ icon, label, value }: { icon: React.ReactNode; label: string; value: string | null }) {
   return (
     <div className="skeuo-input-well p-2.5 flex items-start gap-2.5">
       <div className="mt-0.5 shrink-0">{icon}</div>
       <div className="overflow-hidden">
-        <p className="text-[10px] text-zinc-500 font-mono">{label}</p>
+        <p className="text-[10px] text-zinc-500">{label}</p>
         <p className="text-xs font-medium text-zinc-200 truncate">
-          {value || <span className="text-zinc-600 italic">Unspecified</span>}
+          {isSpecified(value) ? value : <span className="text-zinc-600 italic">Unspecified</span>}
         </p>
       </div>
     </div>

@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Lead } from '@/lib/types';
-import { Database, Download, X, Search, Trash2, CheckCircle, Eye, MessageSquare } from 'lucide-react';
+import { Database, Download, X, Search, Trash2, Eye, MessageSquare } from 'lucide-react';
 
 interface LeadsModalProps {
   isOpen: boolean;
@@ -16,13 +16,7 @@ export const LeadsModal: React.FC<LeadsModalProps> = ({ isOpen, onClose }) => {
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
 
-  useEffect(() => {
-    if (isOpen) {
-      fetchLeads();
-    }
-  }, [isOpen]);
-
-  const fetchLeads = async () => {
+  const fetchLeads = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch('/api/leads');
@@ -35,13 +29,19 @@ export const LeadsModal: React.FC<LeadsModalProps> = ({ isOpen, onClose }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      void fetchLeads();
+    }
+  }, [isOpen, fetchLeads]);
 
   const handleDelete = async (conversationId: string) => {
     if (!confirm('Are you sure you want to delete this lead?')) return;
     try {
       await fetch(`/api/leads?conversationId=${conversationId}`, { method: 'DELETE' });
-      setLeads(leads.filter(l => l.conversationId !== conversationId));
+      setLeads(prev => prev.filter(l => l.conversationId !== conversationId));
       if (selectedLead?.conversationId === conversationId) {
         setSelectedLead(null);
       }

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Key, Save, CheckCircle, AlertTriangle, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Key, Save, CheckCircle, X } from 'lucide-react';
 
 interface ApiKeyModalProps {
   isOpen: boolean;
@@ -13,10 +13,6 @@ interface ApiKeyModalProps {
 export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onClose, apiKey, onSaveKey }) => {
   const [inputKey, setInputKey] = useState(apiKey);
   const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    setInputKey(apiKey);
-  }, [apiKey]);
 
   if (!isOpen) return null;
 
@@ -45,8 +41,8 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onClose, apiKe
             <Key className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-white">Gemini API Key</h3>
-            <p className="text-xs text-zinc-400">Provide your free Google Gemini API Key</p>
+            <h3 className="text-base font-semibold text-white">NVIDIA API Key</h3>
+            <p className="text-xs text-zinc-400">Provide your NVIDIA NIM API Key</p>
           </div>
         </div>
 
@@ -58,19 +54,19 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onClose, apiKe
                 type="password"
                 value={inputKey}
                 onChange={(e) => setInputKey(e.target.value)}
-                placeholder="AIzaSy..."
+                placeholder="nvapi-..."
                 className="w-full bg-transparent text-sm text-white focus:outline-none font-mono placeholder-zinc-600"
               />
             </div>
             <p className="text-[11px] text-zinc-400">
-              Get a free key from{' '}
+              Get free credits from{' '}
               <a
-                href="https://aistudio.google.com/app/apikey"
+                href="https://build.nvidia.com/"
                 target="_blank"
                 rel="noreferrer"
                 className="text-cyan-400 underline"
               >
-                Google AI Studio
+                NVIDIA Build
               </a>
               . Key is stored locally in your browser session.
             </p>
